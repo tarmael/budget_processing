@@ -131,7 +131,6 @@ td svg { vertical-align: -2px; color: var(--muted); }
 .chart { position: relative; }
 .chart svg { display: block; }
 .chart text { font-size: 12px; fill: var(--muted); }
-.chart .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; fill: var(--text); }
 .grid { stroke: var(--line); }
 .reference { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .hit { fill: transparent; }
@@ -140,6 +139,7 @@ td svg { vertical-align: -2px; color: var(--muted); }
 .band.clickable { cursor: pointer; }
 .legend { display: flex; gap: 16px; font-size: 0.85rem; margin-bottom: 6px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.legend i.dash { width: 16px; height: 0; border-radius: 0; border-top: 2px dashed var(--muted); vertical-align: middle; }
 .tooltip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); white-space: nowrap; }
 .tooltip i { display: inline-block; width: 12px; height: 3px; margin-right: 6px; vertical-align: middle; }
 

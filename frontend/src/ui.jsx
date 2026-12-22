@@ -38,7 +38,8 @@ export function useAction() {
     setBusy(true)
     try {
       const result = await fn()
-      if (done) toast(typeof done === 'function' ? done(result) : done, options)
+      const message = typeof done === 'function' ? done(result) : done
+      if (message) toast(message, options)
       return true
     } catch (e) {
       toast(e.message, { error: true })

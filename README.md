@@ -3,6 +3,11 @@
 Self-hosted budgeting from your bank's CSV exports. No bank connection, no cloud: your
 transactions stay in one SQLite file on your own computer.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img src="docs/screenshots/overview.png" alt="Overview: spending, income and balance for the month, a year of income against spending, and budget progress">
+</picture>
+
 - **Import any bank's CSV.** Columns are detected, with or without a header row. Several files at once.
 - **Import again safely.** Transactions you already have are skipped, even when the bank changes the file's layout.
 - **See where money goes.** Monthly overview, category trends, merchants, larger-than-usual payments, recurring bills and price rises.
@@ -12,6 +17,16 @@ transactions stay in one SQLite file on your own computer.
 - **REST API and MCP server**, so scripts and AI assistants can use your data with a token you control.
 
 [HOWTO.md](HOWTO.md) explains how to use it.
+
+## Screenshots
+
+The data shown is invented.
+
+| Import: see what is new before adding it | Budget: plan beside real spending |
+|---|---|
+| ![Import preview listing 23 new transactions and 24 already here](docs/screenshots/import.png) | ![Budget table with progress, last month and 3-month average for each category](docs/screenshots/budget.png) |
+| **Trends: every category by month** | **Recurring: bills, subscriptions and price rises** |
+| ![Monthly spending chart above a category by month table](docs/screenshots/trends.png) | ![List of recurring payments with yearly cost and next expected date](docs/screenshots/recurring.png) |
 
 ## Run it
 

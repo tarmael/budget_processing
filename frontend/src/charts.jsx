@@ -50,9 +50,10 @@ export function MonthColumns({ months, series, reference, onSelect, label, heigh
   const spansYears = months.length > 12
   return (
     <figure className="chart" ref={ref}>
-      {series.length > 1 && (
+      {(series.length > 1 || reference?.value > 0) && (
         <figcaption className="legend">
           {series.map((s) => <span key={s.name}><i style={{ background: s.color }} />{s.name}</span>)}
+          {reference?.value > 0 && <span><i className="dash" />{reference.name} {dollars(reference.value)}</span>}
         </figcaption>
       )}
       {width > 0 && (
@@ -81,10 +82,7 @@ export function MonthColumns({ months, series, reference, onSelect, label, heigh
             )
           })}
           {reference?.value > 0 && (
-            <g pointerEvents="none">
-              <line x1={left} x2={width} y1={y(reference.value)} y2={y(reference.value)} className="reference" />
-              <text x={width} y={y(reference.value) - 6} textAnchor="end" className="halo">{reference.name} {dollars(reference.value)}</text>
-            </g>
+            <line x1={left} x2={width} y1={y(reference.value)} y2={y(reference.value)} className="reference" pointerEvents="none" />
           )}
         </svg>
       )}

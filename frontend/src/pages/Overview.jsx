@@ -11,7 +11,8 @@ function Tile({ name, value, previous, lowerIsBetter, month }) {
     <div className="card tile">
       <span className="muted">{name}</span>
       <strong className="figure">{dollars(value)}</strong>
-      {diff !== null && <small className={good ? 'good' : 'bad'}>{diff >= 0 ? '▲' : '▼'} {dollars(Math.abs(diff))} vs {monthName(shiftMonth(month, -1)).split(' ')[0]}</small>}
+      {diff === 0 && <small className="muted">Same as {monthName(shiftMonth(month, -1)).split(' ')[0]}</small>}
+      {!!diff && <small className={good ? 'good' : 'bad'}>{diff >= 0 ? '▲' : '▼'} {dollars(Math.abs(diff))} vs {monthName(shiftMonth(month, -1)).split(' ')[0]}</small>}
     </div>
   )
 }
