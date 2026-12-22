@@ -1,6 +1,5 @@
-rapidfuzz
-fastapi
-uvicorn
-python-multipart
-pandas
-python-dotenv
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+rapidfuzz==4.0.1
+mcp==2.4.0
