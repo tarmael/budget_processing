@@ -1,80 +1,67 @@
-# Budgie - How To Guide
+# Using Budgie
 
-# Start
-The first place to start is the Balance Anchor
+## 1. Import
 
-![Balance Anchor](images/balance_anchor.png)
+Download CSV files from your bank and drop them on **Import**. Budgie shows what it found before
+adding anything:
 
-This is like the Delta, it's the amount of money you have in your account at a specific point in time.
+- **New** will be added.
+- **Already here** will be skipped.
+- **To check** matches a transaction you have on date, description and amount, but with a different
+  balance or account. It is left out unless you tick it.
 
-It's used as a starting point, or a correction point if there is a drift between Budgie and your financial institute.
+Pick the right account for each file. Budgie guesses from the file name (`bills_03Sep.csv` goes where
+the last `bills_…` file went). If it cannot tell which column is which, choose them under **Columns**
+once and it remembers.
 
-It should be the total sum the banking balance for all of the accounts you wish to store in Budgie.
+*What you have* shows the date to start your next export from. Overlapping is fine.
 
-NOTE: The date input only cares for the month. The `day` is kept for historical purposes, and use of the balance anchor will adjust the Starting Balance of the selected month.
+**Undo** removes everything one import added.
 
-# Categories
+### How duplicates are recognised
 
-This area contains the fuzzy matching filters, and their categories.
+By date, description and amount, so another layout or date format makes no difference. Two identical
+coffees on one day are both kept: Budgie compares how many are in the file with how many you have.
+The running balance, when the bank gives one, settles the rest. Transactions you delete stay deleted
+when you import the same file again.
 
-Be mindful to track categories that you wish to budget for, but be warry of defining too many categories or else you end up tracking transactions rather than categories of transactions.
+## 2. Sort
 
-A helpful hint of categories are:
-`Groceries`, `Transport`, `Subscriptions`, `Household`, `Debt`, `Utilities`, `Entertainment`, `Takeaway`, `Savings`, `Investments`, `Children`, `Pets`, `Insurance`, `Medical`, `Personal`, `Hobbies`, `Travel`, `Clothing`, `Other`
+**Categories** lists everything not sorted yet, grouped by merchant. Choose **Sort** to make a rule.
 
-Use categories to track your spending on areas you wish to understand further. For example you may wish to separate Coffee from Takeaway to better understand these areas.
+Rules match approximately, so use the distinctive part of the name. `WOOLWORTHS` is good. A suburb
+such as `SPRINGFIELD` is not: it matches every shop there. The form shows what a rule would change
+before you save it.
 
-## Filters
+To change a single transaction, open it from **Transactions**. Rules leave it alone afterwards, until
+you choose *Use rules again*.
 
-Once you have your Categories defined, now you can start populating the filters. These are fuzzy matching rules that translate the description in your banking statement to something human readable, and sorted into a category. This requires a lot of local knowledge of your banking statements, and may involve some trial and error.
+### Transfers
 
-For example, if you have a category called `Groceries`, you can add filters such as:
+Rules in the **Transfers** category mark money moving between your own accounts. When both sides are
+found (same amount, on the same day, or within three days in different accounts) neither counts as
+income or spending. A transfer with only one side still counts, since the money left the accounts
+Budgie knows about.
 
-- Bank Description: "W/WORTHS"
-- Display Title: "Woolworths"
+To leave any other category out of all totals, edit it and tick the box.
 
-Any transaction with one of these descriptions will be categorized as Groceries. Often these filters will end up being 1:1 with the Banking Description, and that's fine.
+## 3. Budget
 
-AVOID:
-* Common words in your Bank Description field. For example, instead of using `Card Purchase PAYW W/WORTHS` just use `W/WORTHS`. This is because the fuzzy matching algorithm will try to match the description to a category, and if you use common words, it will be more likely to match to the wrong category.
+Type amounts next to what you actually spent. **Fill blanks from averages** gives you a start. A
+change applies from the month shown until the next saved change, or to that month only.
 
-* Banking Descriptions that are too short that could produce false positives. For example, do not use `BP` as a Banking Description, as it could match to many any `BPAY` transactions. If you have to create multiple filters to cover all the places you shop of that store name, then do it.
+The white or black marker on a bar shows where even spending would be by now.
 
-TIP:
-**You can drag and drop filters from one category to another. This lets you fine-tune the filters later. Creating or Moving filters will automatically update all transactions that match the filter in the database, but remember to hit save!!**
+## 4. Investigate
 
-## Transfers [System Category]
+- **Overview**: the month, what changed, and payments larger than usual. Choose a month in the chart
+  to go to it.
+- **Trends**: categories by month, compared with the period before. Every amount opens its
+  transactions.
+- **Recurring**: subscriptions, bills and pay, with price changes and what has stopped.
+- **Transactions**: search, filter, change many at once, and export what you see as CSV.
 
-This section is supposed to catch all transactions that are transfers between accounts. They show up in your banking statements with both a credit and a debit record, and are therefore not really income or expenses, but noise in the data.
+## Balances
 
-Budgie will automatically detect these transactions and move them to this category if a transaction on the same date exists with a matching amount in the credit and debit fields.
-
-# Process CSV
-
-![Process CSV](images/process_csv.png)
-
-
-This section is used to process the CSV files that are exported from your banking institution.
-Select your banking institution from the dropdown menu. This will tell Budgie how to read the column headers as it imports the data. If your bank is not listed, you can add it to the config.json file, feel free to contribute any bank profiles that are missing from this project, or update any that are incorrect.
-
-You are able to import multiple CSV files in one go. Once uploaded, they are automatically ingested into the database.
-
-You'll notice the column order selectors. After importing your CSV Files you have the ability to download a combined version of them afterwards in CSV format. **This is optional**
-
-# Dashboard
-
-Coming soon...
-
-# Plan Budget
-
-Coming soon... This is a new feature
-
-# Budget Targets
-
-# Help
-
-Open to discussion in the issues section
-
-# License
-
-This project is licensed under the BSD 2-Clause License - see the [LICENSE](LICENSE) file for details.
+Under **Settings**, enter the total across all your accounts at the start of a month. Budgie works out
+closing balances from there. Add another later to correct any drift.

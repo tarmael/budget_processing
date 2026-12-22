@@ -1,7 +1,11 @@
 __pycache__
+.pytest_cache
+.ruff_cache
 node_modules
 config.json
 .env
 .venv
 transactions.db
+data/*
+!data/.gitkeep
 *.sh
