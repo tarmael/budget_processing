@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 
 from .errors import Invalid
 
@@ -105,6 +106,7 @@ class Parsed:
         }
 
 
+@lru_cache(maxsize=20_000)
 def parse_date(text: str, order: str = "dmy") -> str | None:
     text = " ".join(text.split())
     candidates = [text]

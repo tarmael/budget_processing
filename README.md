@@ -1,93 +1,116 @@
-# Budgie - Budget Processor 🦜
+# Budgie 🦜
 
-A simple too budgeting tool for personal finance.
+Self-hosted budgeting from your bank's CSV exports. No bank connection, no cloud: your
+transactions stay in one SQLite file on your own computer.
 
-## Features
-- **Fuzzy Matching**: Automatically categorizes transactions based on descriptions.
-- **Interactive UI**: Allowing you to deep-dive into your transaction history.
-- **Multi-File Support**: Process multiple banking history files at once.
-- **CSV Export**: Clean, sorted and summarised exports ready to download.
-- **Plan Budget**: Plan your budget for the month ahead, and keep you on track.
-- **Transfer Pairing**: Intelligent detection of internal transfers between accounts.
-- **No Cloud!!!**: Budgie is designed to run entirely offline. Your data is stored locally in a SQLite database, and you own it.
+- **Import any bank's CSV.** Columns are detected, with or without a header row. Several files at once.
+- **Import again safely.** Transactions you already have are skipped, even when the bank changes the file's layout.
+- **See where money goes.** Monthly overview, category trends, merchants, larger-than-usual payments, recurring bills and price rises.
+- **Adjust your budget** beside what you really spend, for one month or from now on.
+- **Sort once.** One rule categorises every past and future transaction from the same place.
+- **Separate accounts for each person**, with a sign-in.
+- **REST API and MCP server**, so scripts and AI assistants can use your data with a token you control.
 
-See [HOWTO](HOWTO.md) for detailed instructions on how to use the application.
+[HOWTO.md](HOWTO.md) explains how to use it.
 
-## Why?
+## Run it
 
-Budgie was built with Agentic tools. It cost nothing to develop, therefore it cost nothing to share.
-
-Your transaction data is your own. You should own it, and you should be able to view it easily in order to make informed financial decisions. Other tools are costly, and are filled with unnecessary features.
-
-## Getting Started
-
-### Option 1: Running Locally
-
-#### 1. Requirements
-Ensure you have Python 3.10+ and Node.js 18+ installed.
-Latest of both is preferred.
-
-#### 2. Backend Setup
-```bash
-# Create and activate virtual environment
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-#### 3. Frontend Setup (One-time or on change)
-
-To build:
-```bash
-cd frontend
-npm install
-npm run build
-cd ..
-```
-
-Note: This will need to be done if you pull the latest changes from the repository and there are updates to the frontend.
-
-#### 4. Start the Application
-The `.env` file handles the paths for you. The port is also specified here.
+With Docker:
 
 ```bash
-# Start the server
-.venv/bin/uvicorn budgie:app --reload
+docker compose up -d --build
 ```
 
-Now open: [http://localhost:8000](http://localhost:8000)
+Open <http://localhost:8000> and create the first account. That account is the administrator and
+can add other people in Settings.
 
-### Option 2: Container
+Everything is stored in `./data`. The container runs as user 1000; if `id -u` prints something
+else, put `BUDGIE_UID` and `BUDGIE_GID` in `.env`. `env.EXAMPLE` lists every setting.
 
-`config.json`, and `transactions.db` must exist before running the container.
-They are created on first-run when you run the application locally, but not when running in a container and must be passed
+### Without Docker
+
+Needs Python 3.12+ and Node.js 22+.
 
 ```bash
-mv env.EXAMPLE .env
-mv config.json.EXAMPLE config.json
-sqlite3 transactions.db "VACUUM;"
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+(cd frontend && npm ci && npm run build)
+.venv/bin/python -m budgie
 ```
 
-#### Podman:
+### Coming from Budgie 1.x
+
+Your old `transactions.db` is copied into the first account you create: transactions, categories,
+rules, budgets and balances. The old file is only read, never changed. With Docker, put it where the
+container can see it before creating that account:
+
 ```bash
-# Build the image
-podman build --no-cache --network=host -t budget-processor .
-
-# Start up with compose
-podman-compose up -d
+cp transactions.db data/legacy.db
 ```
 
-#### Docker:
+`config.json` is no longer used.
+
+### Using it from other devices
+
+Only this computer can connect until you set `BUDGIE_BIND=0.0.0.0` in `.env`. Create the first
+account before doing so, because whoever opens a new Budgie first becomes its administrator.
+
+Budgie itself speaks plain HTTP. Outside a network you trust, put a reverse proxy with HTTPS in
+front and set `BUDGIE_SECURE_COOKIES=true`.
+
+### Backing up
+
 ```bash
-# Build the image
-docker build -t budget-processor .
-
-# Start up with compose
-docker-compose up -d
+sqlite3 data/budgie.db ".backup 'budgie-backup.db'"
 ```
+
+Copying `budgie.db` on its own while Budgie is running can miss recent changes.
+
+## API and AI assistants
+
+Create a token under Settings. Tokens are read-only unless you choose otherwise, and can never manage
+sign-ins or other tokens.
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/transactions?q=coffee"
+```
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" -F files=@bank.csv -F dry_run=true http://localhost:8000/api/imports
+```
+
+The API is described at `/api/openapi.json`. Its amounts are in cents, with spending negative.
+
+The MCP server is at `/mcp` and uses the same tokens. For Claude Code:
+
+```bash
+claude mcp add --transport http budgie http://localhost:8000/mcp --header "Authorization: Bearer $TOKEN"
+```
+
+It can search transactions, compare months, list recurring bills and read budgets. With a token that
+can make changes it can also set budgets, categorise, add rules and import CSV text. Whatever an
+assistant reads is sent to that assistant's provider.
+
+## Development
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+```
+
+```bash
+.venv/bin/pytest
+```
+
+Run `.venv/bin/python -m budgie` and, in `frontend/`, `npm run dev` for a live-reloading interface.
+
+| Path | What it holds |
+|---|---|
+| `budgie/csvparse.py` | Reads any bank's CSV |
+| `budgie/importer.py` | Decides what is new, a duplicate, or worth checking |
+| `budgie/rules.py` | Fuzzy categorising and transfer matching |
+| `budgie/analytics.py` | Overview, trends, recurring payments |
+| `budgie/api.py`, `budgie/mcp_server.py` | The two ways in |
+| `frontend/src/pages/` | One file per page |
 
 ## License
 
-This project is licensed under the BSD 2-Clause License - see the [LICENSE](LICENSE) file for details.
+BSD 2-Clause. See [LICENSE](LICENSE).

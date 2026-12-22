@@ -99,6 +99,14 @@ def test_overview_balance_and_trends(api):
     api.call("GET", "/trends", 400, params={"first": "2026-13", "last": "2026-01"})
 
 
+def test_uncategorised_are_grouped_by_the_merchant_alone(api):
+    api.upload(H + "01/01/2026,Card Purchase PAYW SQ *CORNER CAFE 123,7.00,\n"
+               "02/01/2026,Card Purchase VISA SQ *CORNER CAFE 456,8.00,\n"
+               "03/01/2026,ePayment From:ACME PTY REF: 99,,9.00\n")  # fmt: skip
+    groups = {g["name"]: g["count"] for g in api.get("/uncategorised")}
+    assert groups == {"CORNER CAFE": 2, "ACME PTY": 1}
+
+
 def test_search_filters(api):
     api.upload(H + "01/01/2026,100% JUICE_BAR,7.00,\n02/01/2026,PAY,,900.00\n")
     assert api.count(q="juice") == 1 and api.count(q="100%") == 1

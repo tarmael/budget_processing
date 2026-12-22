@@ -1,42 +1,24 @@
-# Build stage for React frontend
-FROM node:slim AS build-frontend
-WORKDIR /app/frontend
-COPY frontend/package*.json ./
-RUN npm config set fetch-retries 5 && \
-    npm config set fetch-retry-mintimeout 20000 && \
-    npm config set fetch-retry-maxtimeout 120000 && \
-    npm install
+FROM node:22-slim AS web
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-# Final stage for Python backend
-FROM python:slim
+FROM python:3.14-slim
 WORKDIR /app
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
-
-# 1. Install Python dependencies (Mostly static)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY budgie/ ./budgie/
+COPY --from=web /web/dist ./frontend/dist
 
-# 2. Add Frontend Assets (Build result)
-COPY --from=build-frontend /app/frontend/dist ./frontend/dist
-
-# 3. Add Backend Logic (Most frequent changes)
-COPY budgie.py process.py database.py .env ./
-
-# Ensure input directory exists for local mounts
-RUN mkdir -p /app/input
-
-# Environment variables
-ENV CONFIG_PATH=/app/input/config.json
-ENV DATABASE_PATH=/app/input/transactions.db
-ENV PORT=8000
-ENV PYTHONUNBUFFERED=1
-
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    HOST=0.0.0.0 PORT=8000 \
+    BUDGIE_DATA_DIR=/data BUDGIE_LEGACY_DB=/data/legacy.db
+RUN useradd --uid 1000 budgie && mkdir /data && chown budgie /data
+USER budgie
+VOLUME /data
 EXPOSE 8000
-
-CMD ["python", "budgie.py"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+CMD ["python", "-m", "budgie"]

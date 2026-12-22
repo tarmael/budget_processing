@@ -7,6 +7,7 @@ identical purchases on one day are kept: the file and the database are compared 
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
@@ -97,6 +98,24 @@ def _known(conn, user_id: int, files) -> dict[tuple, list[Known]]:
     return known
 
 
+def _stem(filename: str) -> str:
+    """'shopping_03Sep2026.csv' -> 'shopping'"""
+    return re.sub(r"[\W_]*(\d.*)?$", "", filename.rsplit(".", 1)[0]).lower()
+
+
+def _account_from_filename(conn, user_id: int, filename: str) -> int | None:
+    stem = _stem(filename)
+    if len(stem) < 3:
+        return None
+    for r in conn.execute(
+        "SELECT filename, account_id FROM imports WHERE user_id = ? ORDER BY id DESC LIMIT 200",
+        (user_id,),
+    ):
+        if _stem(r["filename"]) == stem:
+            return r["account_id"]
+    return None
+
+
 def _resolve_account(
     conn, user_id: int, options: FileOptions, remembered: int | None, create: bool
 ):
@@ -156,9 +175,8 @@ def _plan(conn, user_id: int, uploads, options: list[FileOptions], create: bool)
             parsed = csvparse.parse(data, layout_for)
         except Invalid as e:
             raise Invalid(f"{filename}: {e}") from e
-        identity, account_id, account_name = _resolve_account(
-            conn, user_id, opts, saved.get("account"), create
-        )
+        guess = _account_from_filename(conn, user_id, filename) or saved.get("account")
+        identity, account_id, account_name = _resolve_account(conn, user_id, opts, guess, create)
         digest = hashlib.sha256(data).hexdigest()
         previous = conn.execute(
             "SELECT created_at FROM imports WHERE user_id = ? AND sha256 = ? ORDER BY id DESC",

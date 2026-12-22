@@ -530,6 +530,11 @@ def top_merchants(
     )
 
 
+@router.get("/uncategorised")
+def uncategorised(user: Me, conn: Conn):
+    return analytics.uncategorised(conn, user.id)
+
+
 @router.get("/recurring")
 def recurring(user: Me, conn: Conn):
     return analytics.recurring(conn, user.id)

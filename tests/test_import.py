@@ -115,6 +115,14 @@ def test_deleted_transactions_stay_deleted_after_importing_again(api):
     assert api.count() == 4
 
 
+def test_account_is_guessed_from_the_file_name(api):
+    api.upload(("bills_03Sep2026.csv", JAN), options=[{"account_name": "Bills"}])
+    other = HEADER + "09/01/2026,OTHER,1.00,,5.00\n"
+    api.upload(("shopping_03Sep2026.csv", other), options=[{"account_name": "Shopping"}])
+    f = api.upload(("Bills_01Oct2026 (1).csv", JAN), dry_run=True)["files"][0]
+    assert f["account_name"] == "Bills" and f["duplicates"] == 4
+
+
 def test_dry_run_changes_nothing(api):
     r = api.upload(JAN, dry_run=True, options=[{"account_name": "New one"}])
     assert result(r) == (4, 0, 0)

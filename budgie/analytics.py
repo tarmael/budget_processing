@@ -9,13 +9,23 @@ from . import budgets, db
 from .errors import Invalid
 from .ledger import COUNTED, SOURCE
 
+# How banks introduce a card payment. It says nothing about the merchant, and a rule made from
+# it would match every other card payment too.
+_NOISE = re.compile(
+    r"^(?:(?:card purchase|visa purchase|visa debit purchase|eftpos purchase|eftpos|purchase|payw|"
+    r"paywave|visa|mastercard|debit card|direct debit|direct credit|auto payment|epayment|bpay|pos)"
+    r"\b[\s:-]*|(?:from|to)\s*:\s*|(?:sq|sp|ls|zlr|tst|paypal) ?\*\s*)+",
+    re.IGNORECASE,
+)
+
 
 def _merchant_key(title: str | None, description: str) -> str:
     # Unmatched descriptions carry card and receipt numbers, so group them without digits.
     if title:
         return title.strip()
     cleaned = " ".join(w for w in description.split() if not re.search(r"\d", w))
-    return cleaned or description
+    cleaned = re.sub(r"\s*\bREF:?$", "", _NOISE.sub("", cleaned), flags=re.IGNORECASE)
+    return cleaned if len(cleaned) >= 3 else description
 
 
 def months_range(first: str, last: str) -> list[str]:
@@ -190,6 +200,23 @@ def unusual(conn, user_id: int, month: str) -> list[dict]:
                     }
                 )  # fmt: skip
     return sorted(out, key=lambda x: x["usual"] - x["amount"])[:5]
+
+
+def uncategorised(conn, user_id: int, limit=50) -> list[dict]:
+    """Transactions no rule matched, grouped by payee, so one rule can settle many."""
+    groups: dict[str, dict] = {}
+    for t in conn.execute(
+        "SELECT description, amount, date FROM transactions WHERE user_id = ? "
+        "AND category_id IS NULL AND deleted_at IS NULL ORDER BY date",
+        (user_id,),
+    ):
+        name = _merchant_key(None, t["description"])
+        g = groups.setdefault(name.upper(), {"name": name, "count": 0, "total": 0})
+        g["count"] += 1
+        g["total"] += t["amount"]
+        g["last_date"] = t["date"]
+        g["example"] = t["description"]
+    return sorted(groups.values(), key=lambda g: (-g["count"], -abs(g["total"])))[:limit]
 
 
 CADENCES = [

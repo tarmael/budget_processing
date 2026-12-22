@@ -1,15 +1,16 @@
 services:
-  budget-processor:
+  budgie:
     build: .
     image: localhost/budget-processor:latest
-    container_name: budget-processor
+    container_name: budgie
+    # Your own user, so files in ./data belong to you. Set BUDGIE_UID if `id -u` is not 1000.
+    user: "${BUDGIE_UID:-1000}:${BUDGIE_GID:-1000}"
     ports:
-      - "8000:8000"
+      # Only this computer can connect by default. See "Using it from other devices" in README.
+      - "${BUDGIE_BIND:-127.0.0.1}:${PORT:-8000}:8000"
     volumes:
-      # Mount your local files into the container
-      - ./config.json:/app/input/config.json
-      - ./transactions.db:/app/input/transactions.db
+      - ./data:/data
     environment:
-      - CONFIG_PATH=/app/input/config.json
-      - DATABASE_PATH=/app/input/transactions.db
+      - BUDGIE_OPEN_REGISTRATION=${BUDGIE_OPEN_REGISTRATION:-}
+      - BUDGIE_SECURE_COOKIES=${BUDGIE_SECURE_COOKIES:-}
     restart: unless-stopped

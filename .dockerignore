@@ -1,10 +1,7 @@
-node_modules
-.venv
-.git
-dist
-frontend/dist
+*
+!budgie/
+!frontend/
+!requirements.txt
+**/__pycache__
 frontend/node_modules
-*.processed.csv
-*.NO_CATEGORY.csv
-__pycache__
-.DS_Store
+frontend/dist
